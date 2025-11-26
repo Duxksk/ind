@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Junwoo Linux AI Assistant</title>
+<style>
+body { font-family: Arial; background: #1e1e1e; color: #fff; }
+#chatbox { width: 100%; height: 70vh; background: #2a2a2a; padding: 15px; overflow-y: auto; border-radius: 8px; }
+input { width: 80%; padding: 10px; border-radius: 8px; border: none; }
+button { padding: 10px 20px; border: none; border-radius: 8px; background: #4CAF50; color:#fff; cursor:pointer; }
+.msg-user { color:#7dd3fc; margin:10px 0; }
+.msg-ai { color:#c7ff9b; margin:10px 0; }
+</style>
+</head>
+<body>
+
+<h2>Junwoo Linux Custom Assistant</h2>
+<div id="chatbox"></div>
+
+<input id="input" placeholder="질문 입력 — 리눅스 커스텀, ISO 제작, KDE 등 뭐든 물어봐">
+<button onclick="send()">전송</button>
+
+<script>
+async function send() {
+    let msg = document.getElementById("input").value;
+    if (!msg) return;
+    add("user", msg);
+    document.getElementById("input").value = "";
+
+    let response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+            "Authorization": "Bearer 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",  // ← 여기만 네 키로 변경 필요
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            model: "Qwen/Qwen2.5-7B-Instruct",
+            messages: [
+                { role:"system", content:`
+너는 Junwoo Linux Assistant이다.
+KDE Neon, Ubuntu, Debian 관련 커스텀 문제를 해결해주는 전문가이다.
+강점:
+- 아이콘 테마, 시작버튼, 부팅화면, plymouth 수정
+- FTP/HTTP 서버파일 배포
+- ISO 제작 (Systemback, live-build)
+- VM, open-vm-tools, 드라이버 문제 해결
+- 배포판 커스터마이징
+대답은 짧고 정확하게, 가끔 사용자의 말투 스타일에 맞게 답변해도 됨.
+`},
+                { role:"user", content: msg }
+            ]
+        })
+    });
+
+    let data = await response.json();
+    let text = data.choices[0].message.content;
+    add("ai", text);
+}
+
+function add(who, text) {
+    let box = document.getElementById("chatbox");
+    let div = document.createElement("div");
+    div.className = "msg-" + who;
+    div.innerText = (who === "user" ? "👤 " : "🤖 ") + text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+}
+</script>
+
+</body>
+</html>
